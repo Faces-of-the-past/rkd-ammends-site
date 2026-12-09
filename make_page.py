@@ -79,41 +79,48 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Search assignments</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1512);--band:light-dark(#ffe3dc,#2a1e1a);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#6b625e,#b3a8a2);--line:light-dark(#ecdcd6,#3a2c27);--teal:light-dark(#0d7680,#4fb8c1);--claret:light-dark(#990f3d,#ff7a9e);--chip:light-dark(#f6efec,#2a1f1b)}
+/* Netherlands eScience Center palette (esciencecenter.nl): violet #380339, blue #009ddd,
+   light blue #e5f5fb, orange #ffb213; Nunito for headings, Assistant for text. */
+:root{color-scheme:light dark;--violet:#380339;--blue:#009ddd;--sky:#e5f5fb;--orange:#ffb213;
+--bg:light-dark(#fff,#170417);--ink:light-dark(#1d1d1b,#f2ecf2);--head:light-dark(var(--violet),#f2ecf2);
+--mute:light-dark(#747474,#b9adb9);--line:light-dark(#e6e6e6,#3a1f3b);--chip:light-dark(var(--sky),#2a1230);
+--link:light-dark(#00739f,#6cc9f0)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--band);padding:clamp(24px,4vw,44px) max(5vw,16px) 0}
+header{background:var(--violet);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 0}
 .wrap{max-width:1040px;margin:0 auto}
-h1{font-weight:800;font-size:clamp(28px,4.4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+h1{font:800 clamp(30px,4.6vw,44px)/1.05 Nunito,system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:#e5d9e6;margin:0 0 20px;font-size:16px}
 nav{display:flex;gap:4px;overflow-x:auto}
-nav button{border:0;background:transparent;padding:12px 18px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:600;white-space:nowrap}
-nav button[aria-selected=true]{background:var(--bg)}
-nav small{font-weight:400;color:var(--mute);margin-left:6px}
+nav button{border:0;background:transparent;color:#fff;padding:12px 20px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer;font:700 16px Nunito,system-ui,sans-serif;white-space:nowrap}
+nav button:hover{background:rgb(255 255 255 / .1)}
+nav button[aria-selected=true]{background:var(--bg);color:var(--head)}
+nav small{font:400 14px Assistant,system-ui,sans-serif;opacity:.75;margin-left:6px}
 main{padding:24px max(5vw,16px) 64px}
 .prog{display:flex;align-items:center;gap:14px;margin-bottom:4px;flex-wrap:wrap}
-.updated{color:var(--mute);font-size:13px;margin:0 0 18px}
-.prog b{font-size:22px;font-weight:800}
-.bar{flex:1 1 200px;height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
-.row{display:grid;grid-template-columns:64px 170px 80px minmax(0,1fr) 128px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.row.head{font-size:13px;color:var(--mute);padding-block:6px}
-.num{font-weight:800;font-variant-numeric:tabular-nums}
+.updated{color:var(--mute);font-size:14px;margin:0 0 18px}
+.prog b{font:800 24px Nunito,system-ui,sans-serif;color:var(--head)}
+.bar{flex:1 1 200px;height:10px;background:var(--chip);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .4s}
+.row{display:grid;grid-template-columns:64px 250px 80px minmax(0,1fr) 140px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row.head{font-size:14px;color:var(--mute);padding-block:6px}
+.num{font:800 18px Nunito,system-ui,sans-serif;color:var(--head);font-variant-numeric:tabular-nums}
 .dl{white-space:nowrap;font-variant-numeric:tabular-nums}
-.dl.late{color:var(--claret);font-weight:600}
-.pill{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--chip);color:var(--mute);white-space:nowrap;justify-self:start}
-.pill.ok{background:var(--teal);color:var(--bg)}
-.pr{font-size:14px;color:var(--mute)}
+.late{font-size:13px;font-weight:600;background:var(--orange);color:var(--violet);padding:1px 8px;border-radius:99px;margin-left:6px}
+.pill{font-size:14px;padding:2px 12px;border-radius:99px;background:var(--chip);color:var(--head);white-space:nowrap;justify-self:start}
+.pill.ok{background:light-dark(var(--violet),#6cc9f0);color:light-dark(#fff,var(--violet))}
+.pr{font-size:15px;color:var(--mute)}
 .pr strong{color:var(--ink);font-weight:600}
-details summary{cursor:pointer;font-size:13px;color:var(--teal);width:max-content}
-details code{display:block;margin-top:6px;font-size:12px;overflow-wrap:anywhere;background:var(--chip);padding:8px;border-radius:6px;color:var(--ink)}
-.cp{min-height:44px;border:1.5px solid var(--teal);background:transparent;color:var(--teal);border-radius:8px;font-weight:600;cursor:pointer;padding:0 14px;white-space:nowrap}
-.cp:hover,.cp.copied{background:var(--teal);color:var(--bg)}
+details summary{cursor:pointer;font-size:14px;color:var(--link);width:max-content}
+details code{display:block;margin-top:6px;font-size:12px;overflow-wrap:anywhere;background:var(--chip);padding:8px;border-radius:8px;color:var(--ink)}
+.cp{min-height:44px;border:2px solid var(--head);background:transparent;color:var(--head);border-radius:30px;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;padding:0 18px;white-space:nowrap}
+.cp:hover{background:var(--violet);border-color:var(--violet);color:#fff}
+.cp.copied{background:var(--blue);border-color:var(--blue);color:var(--violet)}
 .row.isdone .num,.row.isdone .pr{opacity:.55}
 footer{color:var(--mute);font-size:13px;margin-top:24px}
 footer p{margin:0 0 4px}
@@ -157,7 +164,7 @@ function render(){
   $('#list').innerHTML=s.rows.map(r=>{
     const late=!r.done&&r.d&&r.d<TODAY;
     return `<div class="row ${r.done?'isdone':''}"><span class="num">${r.b}</span>
-      <span class="dl ${late?'late':''}">${esc(fmt(r.d))}${late?' · overdue':''}</span>
+      <span class="dl">${esc(fmt(r.d))}${late?'<span class="late">overdue</span>':''}</span>
       <span class="pill ${r.done?'ok':''}">${r.done?'Done':'To do'}</span>
       <div class="pr">${summary(r.p)}<details><summary>Show full prompt</summary><code>${esc(r.p)}</code></details></div>
       <button class="cp" data-b="${r.b}">Copy prompt</button></div>`}).join('');
