@@ -96,7 +96,8 @@ nav button{border:0;background:transparent;padding:12px 18px;min-height:44px;bor
 nav button[aria-selected=true]{background:var(--bg)}
 nav small{font-weight:400;color:var(--mute);margin-left:6px}
 main{padding:24px max(5vw,16px) 64px}
-.prog{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:4px;flex-wrap:wrap}
+.updated{color:var(--mute);font-size:13px;margin:0 0 18px}
 .prog b{font-size:22px;font-weight:800}
 .bar{flex:1 1 200px;height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
@@ -131,9 +132,10 @@ footer p{margin:0 0 4px}
 </div></header>
 <main><div class="wrap">
   <div class="prog"><b id="count"></b><div class="bar"><i id="fill"></i></div></div>
+  <p class="updated">Status last updated __UPDATED__.</p>
   <div class="row head"><span>Batch</span><span>Suggested deadline</span><span>Status</span><span>Search prompt</span><span></span></div>
   <div id="list"></div>
-  <footer><p>Status last updated __UPDATED__.</p><p>by Pablo Rodríguez-Sánchez, Netherlands eScience Center, Amsterdam, 2026</p></footer>
+  <footer><p>by Pablo Rodríguez-Sánchez, Netherlands eScience Center, Amsterdam, 2026</p></footer>
 </div></main>
 <script>
 {

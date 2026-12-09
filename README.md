@@ -18,10 +18,10 @@ done status and a **Copy prompt** button. Published with GitHub Pages.
 python make_page.py   # data/assignments.csv -> index.html
 ```
 
-Only the Python standard library is needed (`poetry run python make_page.py` works too).
+Only the Python standard library is needed: no dependencies to install.
 
 `make_page.py --help` shows how to use another input or output path.
-Generated HTML is git-ignored: the published page is always built from the spreadsheet.
+Generated HTML is git-ignored: the published page is always built from the CSV.
 
 ## Publishing (one-time setup)
 
