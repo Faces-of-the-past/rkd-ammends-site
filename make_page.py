@@ -1,83 +1,70 @@
 #!/usr/bin/env python3
-"""Generate a static assignments page (one tab per student) from the spreadsheet.
+"""Generate a static assignments page (one tab per student) from a CSV file.
 
-Each sheet of the workbook is one student. Columns are found by their header:
-"Batch", "Done", "Suggested deadline" and "Search prompt" (order doesn't matter).
+The CSV has one row per batch, with the columns (in any order):
+    Student, Batch, Done, Suggested deadline, Search prompt
+Tabs appear in the order students first appear. "Done" counts as done when it holds
+x, yes, true, 1 or done; leave it empty otherwise. Deadlines are dates as YYYY-MM-DD.
 
 Usage:
-    python make_page.py                           # data/batches-assigned.xlsx -> index.html
-    python make_page.py export.xlsx -o out.html   # any other input / output
+    python make_page.py                          # data/assignments.csv -> index.html
+    python make_page.py other.csv -o out.html    # any other input / output
 
 Default paths are relative to this script, so it can be run from any folder.
-
-Requires: openpyxl (pip install openpyxl)
+Only the Python standard library is needed.
 """
 import argparse
+import csv
 import datetime as dt
 import json
 from pathlib import Path
 
-from openpyxl import load_workbook
-
 HERE = Path(__file__).resolve().parent
-DEFAULT_SOURCE = HERE / "data" / "batches-assigned.xlsx"
+DEFAULT_SOURCE = HERE / "data" / "assignments.csv"
 DEFAULT_OUTPUT = HERE / "index.html"
 
-COLUMNS = {"batch": "Batch", "done": "Done", "deadline": "Suggested deadline", "prompt": "Search prompt"}
+COLUMNS = ["Student", "Batch", "Done", "Suggested deadline", "Search prompt"]
+DONE_WORDS = {"x", "yes", "true", "1", "done"}
 
 
-def as_bool(value):
-    if isinstance(value, str):
-        return value.strip().upper() in {"TRUE", "YES", "X", "1", "DONE"}
-    return bool(value)
-
-
-def as_iso_date(value):
-    if isinstance(value, dt.datetime):
-        return value.date().isoformat()
-    if isinstance(value, dt.date):
-        return value.isoformat()
-    return str(value).strip() if value else ""
-
-
-def read_students(xlsx_path):
-    workbook = load_workbook(xlsx_path, data_only=True)
-    students = []
-    for sheet in workbook.worksheets:
-        rows = sheet.iter_rows(values_only=True)
-        header = [str(h).strip() if h is not None else "" for h in next(rows, [])]
-        try:
-            idx = {key: header.index(name) for key, name in COLUMNS.items()}
-        except ValueError:
-            print(f"Skipping sheet '{sheet.title}': missing one of {list(COLUMNS.values())}")
-            continue
-        entries = []
-        for row in rows:
-            prompt = row[idx["prompt"]] if len(row) > idx["prompt"] else None
+def read_students(csv_path):
+    students = {}  # name -> rows, in order of first appearance
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        missing = set(COLUMNS) - set(reader.fieldnames or [])
+        if missing:
+            raise SystemExit(f"{csv_path}: missing column(s) {sorted(missing)}")
+        for line, row in enumerate(reader, start=2):
+            prompt = (row["Search prompt"] or "").strip()
             if not prompt:
                 continue
-            entries.append({
-                "b": int(row[idx["batch"]]),
-                "d": as_iso_date(row[idx["deadline"]]),
-                "done": as_bool(row[idx["done"]]),
-                "p": str(prompt).strip(),
+            try:
+                batch = int(row["Batch"])
+            except ValueError:
+                raise SystemExit(f"{csv_path}, line {line}: Batch is not a number: {row['Batch']!r}")
+            students.setdefault(row["Student"].strip(), []).append({
+                "b": batch,
+                "d": (row["Suggested deadline"] or "").strip(),
+                "done": (row["Done"] or "").strip().lower() in DONE_WORDS,
+                "p": prompt,
             })
-        students.append({"name": sheet.title, "rows": entries})
-    return students
+    return [{"name": name, "rows": rows} for name, rows in students.items()]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("xlsx", nargs="?", default=DEFAULT_SOURCE, help="input workbook (default: %(default)s)")
+    parser.add_argument("source", nargs="?", default=DEFAULT_SOURCE, help="input CSV file (default: %(default)s)")
     parser.add_argument("-o", "--output", default=DEFAULT_OUTPUT, help="output HTML file (default: %(default)s)")
     args = parser.parse_args()
 
-    students = read_students(args.xlsx)
+    students = read_students(args.source)
     data = json.dumps(students, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     today = dt.date.today()
     updated = f"{today.day} {today:%B %Y}"
     html = TEMPLATE.replace("__DATA__", data).replace("__UPDATED__", updated)
-    Path(args.output).write_text(html, encoding="utf-8")
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding="utf-8")
 
     for s in students:
         n_done = sum(r["done"] for r in s["rows"])

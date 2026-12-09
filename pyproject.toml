@@ -1,11 +1,9 @@
 [project]
 name = "rkd-ammends-site"
 version = "0.1.0"
-description = "Generate the static assignments page from the spreadsheet (make_page.py)."
+description = "Generate the static assignments page from data/assignments.csv (make_page.py)."
 requires-python = ">=3.9"
-dependencies = [
-    "openpyxl>=3.1,<4",
-]
+dependencies = []
 
 [tool.poetry]
 package-mode = false
